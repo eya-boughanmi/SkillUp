@@ -1,0 +1,87 @@
+/* Styles spécifiques à l'espace candidat (palette SkillUp) */
+.cand-hero-ring { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 14px; z-index: 2; max-width: 280px; color: #4F4A6B; }
+@media (max-width: 900px) { .cand-hero-ring { position: static; transform: none; margin-top: 18px; } }
+.cand-checklist { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 9px; }
+.cand-checklist li { display: flex; gap: 9px; align-items: center; font-size: .86rem; color: #4F4A6B; }
+.cand-checklist li svg { color: #C9C3DD; flex: none; }
+.cand-checklist li.done { color: #A3A1B1; text-decoration: line-through; }
+.cand-checklist li.done svg { color: #25A56A; }
+.cand-feature { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.cand-feature h3 { margin: 4px 0 0; }
+.cand-feature p { margin: 0 0 6px; color: #6E6B80; font-size: .88rem; }
+.cand-feature.passport { background: linear-gradient(145deg, #F0EBFF 0%, #FFFFFF 70%); color: #8065DF; }
+.cand-feature.styles { background: linear-gradient(145deg, #FFF1E9 0%, #FFFFFF 70%); color: #C77D65; }
+
+.jobcard-title { font-family: var(--font-heading); font-weight: 700; color: #17152F; text-decoration: none; font-size: 1.02rem; }
+.jobcard-title:hover { color: #8065DF; }
+.jobcard-match { font-size: .75rem; font-weight: 800; border: 2px solid; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+
+.filters { display: grid; grid-template-columns: 2fr repeat(4, 1fr) auto; gap: 10px; align-items: end; }
+@media (max-width: 1100px) { .filters { grid-template-columns: 1fr 1fr; } }
+
+.criteria { display: flex; flex-direction: column; gap: 14px; }
+.criterion { padding: 14px; border-radius: 16px; background: #FBFAFF; border: 1px solid #F0ECFA; }
+.criterion .head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 8px; }
+.criterion .head b { font-size: .9rem; color: #17152F; }
+.criterion p { margin: 8px 0 0; font-size: .82rem; color: #6E6B80; }
+
+.app-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 16px; align-items: center; }
+@media (max-width: 680px) { .app-row { grid-template-columns: auto 1fr; } }
+.stepper { display: flex; gap: 6px; margin-top: 14px; }
+.stepper span { flex: 1; height: 6px; border-radius: 999px; background: #EFECF6; }
+.stepper span.on { background: linear-gradient(90deg, #8065DF, #F4A58C); }
+.stepper.rejected span.on { background: #E9A0A0; }
+
+.section-list { display: flex; flex-direction: column; }
+.section-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #F4F2F9; align-items: flex-start; }
+.section-item:last-child { border-bottom: 0; }
+.section-item .dot { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #F0EBFF; color: #8065DF; flex: none; }
+
+.cv-item { display: flex; gap: 16px; align-items: center; padding: 16px; border: 1px solid #EEEAF4; border-radius: 18px; background: #fff; flex-wrap: wrap; }
+.cv-item.primary { border-color: #CFC4FA; background: linear-gradient(135deg, #FBFAFF, #FFF8F4); }
+.dropzone { border: 2px dashed #D5CBFA; border-radius: 20px; padding: 26px; text-align: center; background: #FBFAFF; cursor: pointer; transition: background .2s, border-color .2s; }
+.dropzone:hover, .dropzone.drag { background: #F3EFFF; border-color: #8065DF; }
+.ats-scan { position: relative; overflow: hidden; height: 120px; border-radius: 16px; background: #F7F5FD; display: grid; place-items: center; color: #8065DF; font-weight: 700; }
+.ats-scan .beam { position: absolute; left: 0; right: 0; height: 30px; background: linear-gradient(180deg, transparent, rgba(128,101,223,.25), transparent); }
+
+/* Passeport */
+.passport-card { position: relative; overflow: hidden; border-radius: 28px; padding: 30px; color: #fff; background: linear-gradient(135deg, #17152F 0%, #3B2E7A 55%, #8065DF 100%); box-shadow: 0 30px 60px rgba(23,21,47,.25); }
+.passport-card::before { content: ""; position: absolute; width: 340px; height: 340px; right: -120px; top: -140px; border-radius: 50%; background: radial-gradient(circle, rgba(244,165,140,.55), transparent 65%); }
+.passport-card::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 18px 18px; pointer-events: none; }
+.passport-card > * { position: relative; z-index: 1; }
+.passport-card .muted { color: rgba(255,255,255,.7); }
+.passport-card .stamp { position: absolute; right: 26px; bottom: 22px; width: 96px; height: 96px; border-radius: 50%; border: 2px dashed rgba(244,165,140,.8); display: grid; place-items: center; text-align: center; font-size: .62rem; font-weight: 800; letter-spacing: .1em; color: #F4A58C; transform: rotate(-12deg); }
+.passport-avatar { width: 76px; height: 76px; border-radius: 22px; border: 3px solid rgba(255,255,255,.4); object-fit: cover; }
+.pp-stats { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 20px; }
+.pp-stats div b { display: block; font-size: 1.5rem; font-family: var(--font-heading); }
+.pp-stats div span { font-size: .75rem; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .08em; }
+.skill-chip { padding: 14px; border-radius: 16px; border: 1px solid #EEEAF4; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+.skill-chip .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.skill-chip .top b { color: #17152F; }
+.lang-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #F0EDF7; }
+.lang-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: .8rem; color: #4F4A6B; }
+.lang-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.repo { padding: 16px; border-radius: 16px; border: 1px solid #EEEAF4; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+.repo a { font-weight: 700; color: #17152F; text-decoration: none; }
+.repo a:hover { color: #8065DF; }
+.gen-orbit { position: relative; width: 140px; height: 140px; margin: 10px auto; }
+.gen-orbit span { position: absolute; width: 18px; height: 18px; border-radius: 6px; }
+
+/* Auto-évaluation */
+.assess-wrap { max-width: 760px; margin: 0 auto; width: 100%; }
+.likert { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px; }
+@media (max-width: 680px) { .likert { grid-template-columns: 1fr; } }
+.likert button { border: 2px solid #EEEAF4; background: #fff; border-radius: 16px; padding: 16px 8px; font-weight: 600; font-size: .84rem; color: #4F4A6B; cursor: pointer; transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.likert button .bubble { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #D5CBFA; transition: all .2s; }
+.likert button:hover { border-color: #CFC4FA; transform: translateY(-2px); }
+.likert button.selected { border-color: #8065DF; background: #F0EBFF; color: #17152F; }
+.likert button.selected .bubble { background: #8065DF; border-color: #8065DF; box-shadow: 0 0 0 5px rgba(128,101,223,.18); }
+.question-card { padding: 34px; border-radius: 26px; background: #fff; border: 1px solid #EEEAF4; box-shadow: 0 18px 40px rgba(23,21,47,.06); }
+.question-card h2 { font-size: clamp(1.15rem, 2.2vw, 1.5rem); margin: 8px 0 0; line-height: 1.4; }
+.q-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+.q-dots button { width: 12px; height: 12px; border-radius: 4px; border: 0; background: #E8E4F2; cursor: pointer; padding: 0; }
+.q-dots button.answered { background: #B49CF5; }
+.q-dots button.current { background: #8065DF; transform: scale(1.3); }
+.spectrum { position: relative; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #FFF1E9, #F0EBFF); margin: 12px 0 6px; }
+.spectrum .marker { position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; background: #8065DF; border: 4px solid #fff; box-shadow: 0 4px 12px rgba(128,101,223,.45); transform: translate(-50%, -50%); }
+.spectrum-labels { display: flex; justify-content: space-between; font-size: .75rem; color: #858295; gap: 10px; }

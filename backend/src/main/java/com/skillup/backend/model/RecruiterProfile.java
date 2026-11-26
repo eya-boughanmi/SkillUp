@@ -9,8 +9,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 /** Profil recruteur. Table recruiter_profiles. */
+@Getter
+@Setter
 @Entity
 @Table(name = "recruiter_profiles")
 public class RecruiterProfile {
@@ -33,6 +39,9 @@ public class RecruiterProfile {
 
     @Column(nullable = false, length = 30)
     private String phone;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     public Long getId() {
         return id;

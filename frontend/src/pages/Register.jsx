@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 import {
     registerCandidate,
     registerRecruiter,
@@ -22,6 +23,9 @@ import {
 } from "lucide-react";
 
 import "./Register.css";
+import {
+    emailError, nameError, normalizePhone, passwordError, phoneError, sanitizePhoneInput, urlError, PASSWORD_HINT,
+} from "../utils/validation";
 
 function Register() {
     const [role, setRole] = useState("candidate");
@@ -30,6 +34,8 @@ function Register() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [file, setFile] = useState(null);
     const [submitted, setSubmitted] = useState(false);
+    const navigate = useNavigate();
+    const { updateUser } = useAuth();
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
 
@@ -84,7 +90,7 @@ function Register() {
 
         setFormData((prev) => ({
             ...prev,
-            [name]: type === "checkbox" ? checked : value,
+            [name]: type === "checkbox" ? checked : name === "phone" ? sanitizePhoneInput(value) : value,
         }));
 
         setErrors((prev) => ({
@@ -96,27 +102,18 @@ function Register() {
     const validateStepOne = () => {
         const newErrors = {};
 
-        if (!formData.fullName.trim()) {
-            newErrors.fullName = "Full name is required.";
-        }
+        // Mêmes règles que le backend (utils/validation.js <-> Validators.java)
+        const fullNameError = nameError(formData.fullName);
+        if (fullNameError) newErrors.fullName = fullNameError;
 
-        if (!formData.email.trim()) {
-            newErrors.email = "Email address is required.";
-        } else if (
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
-        ) {
-            newErrors.email = "Please enter a valid email address.";
-        }
+        const mailError = emailError(formData.email);
+        if (mailError) newErrors.email = mailError;
 
-        if (!formData.phone.trim()) {
-            newErrors.phone = "Phone number is required.";
-        }
+        const telError = phoneError(formData.phone);
+        if (telError) newErrors.phone = telError;
 
-        if (!formData.password) {
-            newErrors.password = "Password is required.";
-        } else if (formData.password.length < 8) {
-            newErrors.password = "Password must contain at least 8 characters.";
-        }
+        const pwdError = passwordError(formData.password, formData.email);
+        if (pwdError) newErrors.password = pwdError;
 
         if (!formData.confirmPassword) {
             newErrors.confirmPassword = "Please confirm your password.";
@@ -154,13 +151,8 @@ function Register() {
                 newErrors.jobPosition = "Job position is required.";
             }
 
-            if (!formData.website.trim()) {
-                newErrors.website = "Company website is required.";
-            } else if (
-                !/^https?:\/\/.+\..+/.test(formData.website)
-            ) {
-                newErrors.website = "Enter a valid URL (https://...).";
-            }
+            const siteError = urlError(formData.website, { required: true, label: "Company website" });
+            if (siteError) newErrors.website = siteError;
 
             if (!formData.address.trim()) {
                 newErrors.address = "Company address is required.";
@@ -198,11 +190,12 @@ function Register() {
         }));
 
         try {
+            let result;
             if (role === "candidate") {
-                await registerCandidate({
+                result = await registerCandidate({
                     fullName: formData.fullName,
-                    email: formData.email,
-                    phone: formData.phone,
+                    email: formData.email.trim().toLowerCase(),
+                    phone: normalizePhone(formData.phone),
                     password: formData.password,
                     confirmPassword: formData.confirmPassword,
                     educationLevel: formData.educationLevel,
@@ -212,11 +205,11 @@ function Register() {
                     terms: formData.terms,
                 });
             } else {
-                await registerRecruiter(
+                result = await registerRecruiter(
                     {
                         fullName: formData.fullName,
-                        email: formData.email,
-                        phone: formData.phone,
+                        email: formData.email.trim().toLowerCase(),
+                        phone: normalizePhone(formData.phone),
                         password: formData.password,
                         confirmPassword: formData.confirmPassword,
                         companyName: formData.companyName,
@@ -229,6 +222,12 @@ function Register() {
                 );
             }
 
+            // Candidat : accès immédiat à son espace (le backend renvoie un jeton à l'inscription)
+            if (role === "candidate" && result?.token) {
+                updateUser(result);
+                navigate("/candidate/dashboard", { replace: true });
+                return;
+            }
             setSubmitted(true);
         } catch (err) {
             setErrors((prev) => ({
@@ -355,8 +354,8 @@ function Register() {
 
                     <p>
                         {role === "recruiter"
-                            ? "Your company registration is now pending admin approval. We will notify you once your account has been reviewed."
-                            : "Your account information has been validated. You can now continue to your SkillUp journey."}
+                            ? "Your company registration is now pending admin approval. You will be able to sign in as soon as an administrator approves your account."
+                            : "Your account has been created. You can now sign in to your SkillUp space."}
                     </p>
 
                     {role === "recruiter" && (
@@ -501,7 +500,7 @@ function Register() {
 
                                         <div className="register-step-heading register-security-heading">
                                             <h2>Security</h2>
-                                            <p>Choose a strong password to protect your account.</p>
+                                            <p>Choose a strong password to protect your account. {PASSWORD_HINT}</p>
                                         </div>
 
                                         <div className="register-fields-grid">

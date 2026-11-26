@@ -1,0 +1,17 @@
+/* Compléments du shell partagé (réutilise les classes cd-* de CandidateDashboard.css) */
+.workspace .ws-nav-scroll { flex: 1; overflow-y: auto; margin-right: -6px; padding-right: 6px; }
+.workspace .ws-logout { width: 100%; border: 0; background: none; cursor: pointer; font: inherit; }
+.ws-notif-wrap { position: relative; }
+.ws-bell { position: relative; }
+.ws-bell > span { display: none; }
+.ws-bell-count { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #F4A58C; color: #17152F; font-size: .68rem; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; }
+.ws-notif-panel { position: absolute; right: 0; top: calc(100% + 10px); width: min(360px, 88vw); max-height: 440px; overflow-y: auto; background: #fff; border: 1px solid #EEEAF4; border-radius: 18px; box-shadow: 0 24px 60px rgba(23,21,47,.18); z-index: 60; }
+.ws-notif-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #F1EEF7; position: sticky; top: 0; background: #fff; }
+.ws-notif-item { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; border: 0; background: #fff; padding: 12px 16px; border-bottom: 1px solid #F6F4FA; cursor: pointer; font: inherit; }
+.ws-notif-item:hover { background: #FBFAFF; }
+.ws-notif-item strong { font-size: .86rem; color: #17152F; }
+.ws-notif-item span { font-size: .8rem; color: #6E6B80; }
+.ws-notif-item small { font-size: .72rem; color: #A3A1B1; }
+.ws-notif-item.unread { background: #F7F4FF; box-shadow: inset 3px 0 0 #8065DF; }
+.workspace .ws-nav-scroll .cd-sidebar-label { margin-top: 18px; }
+.workspace .ws-nav-scroll > div:first-child .cd-sidebar-label { margin-top: 0; }

@@ -1,57 +1,30 @@
-const API_URL = "http://localhost:8081/api/auth";
-
-async function handleResponse(response) {
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(
-      data.message ||
-      data.detail ||
-      data.error ||
-      "Something went wrong. Please try again."
-    );
-  }
-
-  return data;
-}
+import { api, setSession } from "./api";
 
 export async function loginUser(credentials) {
-  const response = await fetch(`${API_URL}/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(credentials),
-  });
-
-  return handleResponse(response);
+  const user = await api.post("/api/auth/login", credentials);
+  // On stocke le jeton et le profil, jamais le mot de passe
+  setSession(user);
+  return user;
 }
 
-export async function registerCandidate(candidateData) {
-  const response = await fetch(`${API_URL}/register/candidate`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(candidateData),
-  });
-
-  return handleResponse(response);
+export function registerCandidate(candidateData) {
+  return api.post("/api/auth/register/candidate", candidateData);
 }
 
-export async function registerRecruiter(recruiterData, document) {
+export function registerRecruiter(recruiterData, document) {
   const formData = new FormData();
-
-  Object.entries(recruiterData).forEach(([key, value]) => {
-    formData.append(key, value);
-  });
-
+  Object.entries(recruiterData).forEach(([key, value]) => formData.append(key, value));
   formData.append("document", document);
+  return api.upload("/api/auth/register/recruiter", formData);
+}
 
-  const response = await fetch(`${API_URL}/register/recruiter`, {
-    method: "POST",
-    body: formData,
-  });
+export function logoutUser() {
+  setSession(null);
+}
 
-  return handleResponse(response);
+export function homeFor(role) {
+  if (role === "CANDIDATE") return "/candidate/dashboard";
+  if (role === "RECRUITER") return "/recruiter/dashboard";
+  if (role === "ADMIN") return "/admin/dashboard";
+  return "/";
 }

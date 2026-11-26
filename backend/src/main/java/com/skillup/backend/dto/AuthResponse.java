@@ -10,6 +10,8 @@ public class AuthResponse {
     private String role;
     private boolean active;
     private String companyName;
+    private String token;
+    private Long expiresIn;
 
     public static AuthResponse of(String message, User user) {
         return of(message, user, null);
@@ -27,6 +29,12 @@ public class AuthResponse {
         return response;
     }
 
+    public AuthResponse withToken(String token, long expiresIn) {
+        this.token = token;
+        this.expiresIn = expiresIn;
+        return this;
+    }
+
     public String getMessage() { return message; }
     public Long getUserId() { return userId; }
     public String getFullName() { return fullName; }
@@ -34,4 +42,6 @@ public class AuthResponse {
     public String getRole() { return role; }
     public boolean isActive() { return active; }
     public String getCompanyName() { return companyName; }
+    public String getToken() { return token; }
+    public Long getExpiresIn() { return expiresIn; }
 }

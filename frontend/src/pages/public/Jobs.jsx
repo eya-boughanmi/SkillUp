@@ -1,5 +1,8 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { api } from "../../services/api";
+import { getSession } from "../../services/api";
+import { initials, salary, timeAgo } from "../../components/ui";
 import { Link } from "react-router";
 import {
   Search,
@@ -14,104 +17,28 @@ import {
 import { motion } from "framer-motion";
 import "./Jobs.css";
 
-const jobsData = [
-  {
-    id: 1,
-    title: "Frontend Developer",
-    company: "TechNova",
-    location: "Sousse, Tunisia",
-    type: "Full-time",
-    category: "Development",
-    level: "Junior",
-    salary: "1,200 – 1,800 TND",
-    posted: "2 days ago",
-    description:
-      "Join our development team and help build modern, user-friendly web applications.",
-    skills: ["React", "JavaScript", "CSS"],
-    color: "violet",
-    initials: "TN",
-  },
-  {
-    id: 2,
-    title: "UI/UX Designer",
-    company: "DigitalWave",
-    location: "Tunis, Tunisia",
-    type: "Internship",
-    category: "Design",
-    level: "Entry level",
-    salary: "Paid internship",
-    posted: "1 day ago",
-    description:
-      "Create meaningful digital experiences through research, wireframes and visual design.",
-    skills: ["Figma", "UI Design", "Prototyping"],
-    color: "peach",
-    initials: "DW",
-  },
-  {
-    id: 3,
-    title: "Backend Developer",
-    company: "CodeCraft",
-    location: "Sfax, Tunisia",
-    type: "Full-time",
-    category: "Development",
-    level: "Junior",
-    salary: "1,500 – 2,000 TND",
-    posted: "3 days ago",
-    description:
-      "Work on scalable backend systems, APIs and database-driven applications.",
-    skills: ["Java", "Spring Boot", "MySQL"],
-    color: "blue",
-    initials: "CC",
-  },
-  {
-    id: 4,
-    title: "Digital Marketing Intern",
-    company: "CreativeHub",
-    location: "Sousse, Tunisia",
-    type: "Internship",
-    category: "Marketing",
-    level: "Entry level",
-    salary: "Paid internship",
-    posted: "4 days ago",
-    description:
-      "Support digital campaigns, social media strategy and content creation.",
-    skills: ["Marketing", "SEO", "Social Media"],
-    color: "pink",
-    initials: "CH",
-  },
-  {
-    id: 5,
-    title: "Data Analyst",
-    company: "InnovateLab",
-    location: "Remote",
-    type: "Remote",
-    category: "Data",
-    level: "Junior",
-    salary: "1,300 – 1,900 TND",
-    posted: "5 days ago",
-    description:
-      "Turn data into useful insights and help teams make better decisions.",
-    skills: ["Python", "SQL", "Power BI"],
-    color: "green",
-    initials: "IL",
-  },
-  {
-    id: 6,
-    title: "Mobile Developer",
-    company: "NextGen",
-    location: "Monastir, Tunisia",
-    type: "Full-time",
-    category: "Development",
-    level: "Entry level",
-    salary: "1,400 – 1,900 TND",
-    posted: "1 week ago",
-    description:
-      "Build and maintain mobile applications with a focus on performance and usability.",
-    skills: ["Flutter", "Dart", "Firebase"],
-    color: "orange",
-    initials: "NG",
-  },
-];
+const COLORS = ["violet", "orange", "blue", "green", "pink"];
+const TYPE_LABELS = { FULL_TIME: "Full-time", PART_TIME: "Part-time", CONTRACT: "Contract", INTERNSHIP: "Internship" };
+
+/** Offres publiées réelles, converties au format attendu par la mise en page existante. */
+function toCard(job, index) {
+  return {
+    id: job.id,
+    title: job.title,
+    company: job.company?.name || "",
+    location: job.remote ? "Remote" : job.location || "",
+    type: TYPE_LABELS[job.contractType] || job.contractType,
+    remote: job.remote,
+    category: job.category?.name || "Other",
+    level: job.experienceLevel ? job.experienceLevel.charAt(0) + job.experienceLevel.slice(1).toLowerCase() : "",
+    salary: salary(job),
+    posted: timeAgo(job.publishedAt),
+    description: job.description.length > 160 ? job.description.slice(0, 157) + "..." : job.description,
+    skills: job.skills,
+    color: COLORS[index % COLORS.length],
+    initials: initials(job.company?.name),
+  };
+}
 
 function Jobs() {
   const [search, setSearch] = useState("");
@@ -120,6 +47,17 @@ function Jobs() {
   const [jobType, setJobType] = useState("All");
   const [savedJobs, setSavedJobs] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [jobsData, setJobsData] = useState([]);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    api.get("/api/public/jobs?size=50")
+      .then((r) => setJobsData(r.items.map(toCard)))
+      .catch((e) => setLoadError(e.message));
+  }, []);
+  const categories = useMemo(() => [...new Set(jobsData.map((j) => j.category))].sort(), [jobsData]);
+  const session = getSession();
+  const detailsLink = (id) => (session?.role === "CANDIDATE" ? `/candidate/jobs/${id}` : "/login");
 
   const filteredJobs = useMemo(() => {
     return jobsData.filter((job) => {
@@ -135,11 +73,11 @@ function Jobs() {
         category === "All" || job.category === category;
 
       const typeMatch =
-        jobType === "All" || job.type === jobType;
+        jobType === "All" || job.type === jobType || (jobType === "Remote" && job.remote);
 
       return searchMatch && locationMatch && categoryMatch && typeMatch;
     });
-  }, [search, location, category, jobType]);
+  }, [jobsData, search, location, category, jobType]);
 
   const toggleSave = (id) => {
     setSavedJobs((previous) =>
@@ -254,10 +192,7 @@ function Jobs() {
               onChange={(e) => setCategory(e.target.value)}
             >
               <option value="All">All categories</option>
-              <option value="Development">Development</option>
-              <option value="Design">Design</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Data">Data</option>
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
 
@@ -269,6 +204,8 @@ function Jobs() {
             >
               <option value="All">All types</option>
               <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Contract">Contract</option>
               <option value="Internship">Internship</option>
               <option value="Remote">Remote</option>
             </select>
@@ -288,6 +225,7 @@ function Jobs() {
         </div>
 
         <div className="jobs-grid">
+          {loadError && <p className="jobs-load-error" role="alert">{loadError}</p>}
           {filteredJobs.map((job, index) => (
             <motion.article
               className="job-card"
@@ -343,7 +281,7 @@ function Jobs() {
                   <span>{job.level}</span>
                 </div>
 
-                <Link to={`/jobs/${job.id}`} className="job-details-button">
+                <Link to={detailsLink(job.id)} className="job-details-button">
                   Details
                   <ArrowUpRight size={16} />
                 </Link>

@@ -1,0 +1,454 @@
+
+/* =====================================
+   SKILLUP — CANDIDATE JOB DETAILS
+===================================== */
+
+.job-details-page {
+  --jd-navy: #17152F;
+  --jd-violet: #8065DF;
+  --jd-violet-dark: #6D55CC;
+  --jd-lavender: #E9E4FF;
+  --jd-lavender-light: #F5F2FF;
+  --jd-peach: #FFF1E9;
+  --jd-coral: #C77D65;
+  --jd-muted: #858295;
+  --jd-border: #EEEAF4;
+  --jd-bg: #FAF9FC;
+
+  background: var(--jd-bg);
+  min-height: 100%;
+  padding: 30px 36px 45px;
+  font-family: "Inter", sans-serif;
+  color: var(--jd-navy);
+}
+
+/* BACK LINK */
+
+.jd-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--jd-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 25px;
+  transition: color 0.2s ease;
+}
+
+.jd-back-link:hover {
+  color: var(--jd-violet);
+}
+
+/* MAIN GRID */
+
+.jd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 25px;
+  align-items: start;
+}
+
+.jd-main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* HEADER CARD */
+
+.jd-header-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 30px;
+  background: #fff;
+  border: 1px solid var(--jd-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(23, 21, 47, 0.025);
+}
+
+.jd-company-logo {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--jd-lavender-light);
+  color: var(--jd-violet);
+  border-radius: 19px;
+}
+
+.jd-heading {
+  min-width: 0;
+}
+
+.jd-eyebrow {
+  display: inline-block;
+  color: var(--jd-violet);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 9px;
+}
+
+.jd-heading h1 {
+  margin: 0 0 7px;
+  color: var(--jd-navy);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(22px, 2.4vw, 29px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.jd-heading > p {
+  color: var(--jd-muted);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 19px;
+}
+
+.jd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.jd-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--jd-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.jd-meta svg {
+  color: var(--jd-violet);
+}
+
+.jd-posted {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  color: var(--jd-coral);
+  background: var(--jd-peach);
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* CONTENT SECTIONS */
+
+.jd-section {
+  padding: 27px 30px;
+  background: #fff;
+  border: 1px solid var(--jd-border);
+  border-radius: 18px;
+}
+
+.jd-section h2 {
+  margin: 0 0 17px;
+  color: var(--jd-navy);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.jd-section > p {
+  color: var(--jd-muted);
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 0 0 12px;
+}
+
+.jd-section > p:last-child {
+  margin-bottom: 0;
+}
+
+/* RESPONSIBILITIES & REQUIREMENTS */
+
+.jd-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.jd-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: #656276;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.jd-list li svg {
+  flex-shrink: 0;
+  color: var(--jd-violet);
+  margin-top: 1px;
+}
+
+/* SKILLS */
+
+.jd-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.jd-skills span {
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: var(--jd-violet-dark);
+  background: var(--jd-lavender-light);
+  border: 1px solid #EAE4FF;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.jd-skills span:hover {
+  background: var(--jd-lavender);
+  transform: translateY(-2px);
+}
+
+/* SIDE COLUMN */
+
+.jd-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  position: sticky;
+  top: 25px;
+}
+
+.jd-apply-card {
+  padding: 25px;
+  background: #fff;
+  border: 1px solid var(--jd-border);
+  border-radius: 19px;
+  box-shadow: 0 5px 22px rgba(23, 21, 47, 0.035);
+}
+
+.jd-card-label {
+  color: var(--jd-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.jd-apply-card > h2 {
+  margin: 9px 0 5px;
+  color: var(--jd-navy);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.jd-salary-note {
+  color: var(--jd-muted);
+  font-size: 11px;
+  margin: 0 0 22px;
+}
+
+/* BUTTONS */
+
+.jd-apply-button {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: var(--jd-violet);
+  border-radius: 11px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  box-shadow: 0 5px 13px rgba(128, 101, 223, 0.2);
+}
+
+.jd-apply-button:hover {
+  background: var(--jd-violet-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 17px rgba(128, 101, 223, 0.25);
+}
+
+.jd-secondary-button {
+  width: 100%;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 10px;
+  color: var(--jd-navy);
+  background: #fff;
+  border: 1px solid var(--jd-border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.jd-secondary-button:hover {
+  color: var(--jd-violet);
+  background: var(--jd-lavender-light);
+  border-color: #DDD4FF;
+}
+
+.jd-secondary-button svg {
+  color: var(--jd-violet);
+}
+
+/* JOB DETAILS INFO */
+
+.jd-card-divider {
+  height: 1px;
+  background: var(--jd-border);
+  margin: 22px 0;
+}
+
+.jd-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.jd-detail-item:last-child {
+  margin-bottom: 0;
+}
+
+.jd-detail-item > svg {
+  color: var(--jd-violet);
+  flex-shrink: 0;
+}
+
+.jd-detail-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jd-detail-item span {
+  color: var(--jd-muted);
+  font-size: 10px;
+}
+
+.jd-detail-item strong {
+  color: var(--jd-navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* TIP CARD */
+
+.jd-tip-card {
+  padding: 22px;
+  background: linear-gradient(135deg, #F1ECFF 0%, #FFF1E9 100%);
+  border: 1px solid #EBE3FA;
+  border-radius: 18px;
+}
+
+.jd-tip-card > svg {
+  color: var(--jd-violet);
+  margin-bottom: 13px;
+}
+
+.jd-tip-card h3 {
+  margin: 0 0 9px;
+  color: var(--jd-navy);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.jd-tip-card p {
+  color: #777187;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 0 0 15px;
+}
+
+.jd-tip-card a {
+  color: var(--jd-violet-dark);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.jd-tip-card a:hover {
+  text-decoration: underline;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .jd-layout {
+    grid-template-columns: minmax(0, 1fr) 285px;
+    gap: 18px;
+  }
+
+  .job-details-page {
+    padding: 25px 22px 40px;
+  }
+}
+
+@media (max-width: 850px) {
+  .jd-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .jd-side-column {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .job-details-page {
+    padding: 20px 14px 30px;
+  }
+
+  .jd-header-card {
+    flex-direction: column;
+    padding: 23px;
+  }
+
+  .jd-posted {
+    position: static;
+    align-self: flex-start;
+    order: -1;
+  }
+
+  .jd-heading h1 {
+    font-size: 23px;
+  }
+
+  .jd-meta {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .jd-section {
+    padding: 22px;
+  }
+
+  .jd-side-column {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1356,3 +1356,53 @@
     top: -3px;
     right: -7px;
 }
+/* CANDIDATE PLACEHOLDER */
+
+.cd-placeholder {
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+    border: 1px solid var(--cd-border);
+    border-radius: 20px;
+    background: #FFFFFF;
+    text-align: center;
+}
+
+.cd-placeholder-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+    border-radius: 19px;
+    background: #F0EBFF;
+    color: var(--cd-violet);
+}
+
+.cd-placeholder h1 {
+    margin: 12px 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--cd-navy);
+}
+
+.cd-placeholder p {
+    max-width: 420px;
+    color: var(--cd-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.cd-placeholder-note {
+    margin-top: 18px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    background: #FFF1E9;
+    color: #C77D65;
+    font-size: 10px;
+    font-weight: 700;
+}

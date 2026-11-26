@@ -1,5 +1,7 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../../services/api";
+import { initials as toInitials, salary as formatSalary } from "../../components/ui";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
 import "./Home.css";
@@ -22,68 +24,7 @@ const fadeUp = {
   },
 };
 
-const jobs = [
-  {
-    initials: "NL",
-    title: "Senior Frontend Developer",
-    company: "Nova Labs",
-    location: "Remote",
-    salary: "$70k – $95k",
-    tags: ["React", "TypeScript", "Tailwind CSS"],
-    applicants: 48,
-    color: "lavender",
-  },
-  {
-    initials: "KH",
-    title: "Product Designer (UI/UX)",
-    company: "Kora Health",
-    location: "Lagos",
-    salary: "$45k – $60k",
-    tags: ["Figma", "Prototyping", "User Research"],
-    applicants: 31,
-    color: "peach",
-  },
-  {
-    initials: "AA",
-    title: "Machine Learning Engineer",
-    company: "Atlas AI",
-    location: "Paris",
-    salary: "€75k – €90k",
-    tags: ["Python", "PyTorch", "NLP"],
-    applicants: 64,
-    color: "blue",
-  },
-  {
-    initials: "SP",
-    title: "Full Stack Developer",
-    company: "Sahel Pay",
-    location: "Casablanca",
-    salary: "$4k / month",
-    tags: ["React", "Node.js", "PostgreSQL"],
-    applicants: 27,
-    color: "mint",
-  },
-  {
-    initials: "BC",
-    title: "Growth Marketing Manager",
-    company: "Bloom Commerce",
-    location: "Nairobi",
-    salary: "Full-time",
-    tags: ["SEO", "Analytics", "Lifecycle"],
-    applicants: 19,
-    color: "peach",
-  },
-  {
-    initials: "MB",
-    title: "Junior Data Analyst",
-    company: "Medina Bank",
-    location: "Tunis",
-    salary: "1,200 TND / month",
-    tags: ["SQL", "Power BI", "Excel"],
-    applicants: 82,
-    color: "lavender",
-  },
-];
+const JOB_COLORS = ["lavender", "peach", "blue", "green"];
 
 const steps = [
   {
@@ -251,6 +192,25 @@ function DashboardPreview() {
 }
 
 function Home() {
+  // Offres publiées réelles (featured), converties au format des cartes existantes
+  const [jobs, setJobs] = useState([]);
+  useEffect(() => {
+    api.get("/api/public/jobs/featured")
+      .then((list) => setJobs(list.slice(0, 4).map((j, i) => ({
+        id: j.id,
+        initials: toInitials(j.company?.name),
+        title: j.title,
+        company: j.company?.name,
+        location: j.remote ? "Remote" : j.location,
+        salary: formatSalary(j),
+        tags: j.skills.slice(0, 3),
+        applicants: j.applicantsCount,
+        color: JOB_COLORS[i % JOB_COLORS.length],
+        posted: j.publishedAt ? new Date(j.publishedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : "Recently posted",
+      }))))
+      .catch(() => setJobs([]));
+  }, []);
+
   useEffect(() => {
     const counters = document.querySelectorAll(".su-counter");
 
@@ -402,17 +362,18 @@ function Home() {
             <span className="su-section-label">FEATURED JOBS</span>
             <h2>Roles worth your next move </h2>
           </div>
-          <a href="#jobs" className="su-text-link">View all jobs ↗</a>
+          <Link to="/jobs" className="su-text-link">View all jobs ↗</Link>
         </Reveal>
 
         <div className="su-jobs-grid">
+          {jobs.length === 0 && <p className="su-company-name">New opportunities are published every day — check back soon!</p>}
           {jobs.map((job) => (
-            <Reveal className="su-job-card" key={job.title}>
+            <Reveal className="su-job-card" key={job.id}>
               <div className="su-job-top">
                 <div className={`su-company-icon ${job.color}`}>
                   {job.initials}
                 </div>
-                <span className="su-job-time">Recently posted</span>
+                <span className="su-job-time">{job.posted}</span>
               </div>
 
               <h3>{job.title}</h3>
@@ -425,8 +386,8 @@ function Home() {
 
               <div className="su-job-bottom">
                 <span>{job.applicants} applicants</span>
-                <a href="#get-started">Details ↗</a>
-                <a href="#get-started" className="su-job-apply">Apply Now ↗</a>
+                <Link to="/jobs">Details ↗</Link>
+                <Link to="/login" className="su-job-apply">Apply Now ↗</Link>
 
               </div>
             </Reveal>

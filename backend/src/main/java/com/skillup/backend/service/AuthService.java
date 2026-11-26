@@ -11,6 +11,7 @@ import com.skillup.backend.model.CompanyAuthorizationDocument;
 import com.skillup.backend.model.DocumentStatus;
 import com.skillup.backend.model.EducationLevel;
 import com.skillup.backend.model.RecruiterProfile;
+import com.skillup.backend.model.RecruiterStatus;
 import com.skillup.backend.model.Role;
 import com.skillup.backend.model.User;
 import com.skillup.backend.repository.CandidateProfileRepository;
@@ -18,6 +19,9 @@ import com.skillup.backend.repository.CompanyAuthorizationDocumentRepository;
 import com.skillup.backend.repository.CompanyRepository;
 import com.skillup.backend.repository.RecruiterProfileRepository;
 import com.skillup.backend.repository.UserRepository;
+import com.skillup.backend.security.CurrentUser;
+import com.skillup.backend.security.JwtService;
+import com.skillup.backend.validation.Validators;
 import com.skillup.backend.service.FileStorageService.StoredFile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,6 +44,9 @@ public class AuthService {
     private final CompanyAuthorizationDocumentRepository documentRepository;
     private final PasswordEncoder passwordEncoder;
     private final FileStorageService fileStorageService;
+    private final JwtService jwtService;
+    private final NotificationService notificationService;
+    private final RecruiterStatusService recruiterStatusService;
 
     public AuthService(UserRepository userRepository,
                        CandidateProfileRepository candidateProfileRepository,
@@ -47,7 +54,10 @@ public class AuthService {
                        RecruiterProfileRepository recruiterProfileRepository,
                        CompanyAuthorizationDocumentRepository documentRepository,
                        PasswordEncoder passwordEncoder,
-                       FileStorageService fileStorageService) {
+                       FileStorageService fileStorageService,
+                       JwtService jwtService,
+                       NotificationService notificationService,
+                       RecruiterStatusService recruiterStatusService) {
         this.userRepository = userRepository;
         this.candidateProfileRepository = candidateProfileRepository;
         this.companyRepository = companyRepository;
@@ -55,6 +65,9 @@ public class AuthService {
         this.documentRepository = documentRepository;
         this.passwordEncoder = passwordEncoder;
         this.fileStorageService = fileStorageService;
+        this.jwtService = jwtService;
+        this.notificationService = notificationService;
+        this.recruiterStatusService = recruiterStatusService;
     }
 
     @Transactional
@@ -63,10 +76,10 @@ public class AuthService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Les informations d'inscription sont manquantes.");
         }
 
-        String fullName = requireText(request.getFullName(), "Le nom complet est obligatoire.", 200);
-        String email = requireEmail(request.getEmail());
-        String phone = requireText(request.getPhone(), "Le numéro de téléphone est obligatoire.", 30);
-        String password = requirePassword(request.getPassword(), request.getConfirmPassword());
+        String fullName = Validators.personName(request.getFullName());
+        String email = Validators.email(request.getEmail());
+        String phone = Validators.tunisianPhone(request.getPhone());
+        String password = Validators.password(request.getPassword(), request.getConfirmPassword(), email);
         requireTerms(request.isTerms());
 
         EducationLevel level = EducationLevel.fromInput(request.getEducationLevel());
@@ -92,7 +105,9 @@ public class AuthService {
         profile.setAddress(address);
         candidateProfileRepository.save(profile);
 
-        return AuthResponse.of("Compte candidat créé. Vous pouvez vous connecter.", user);
+        // Le candidat accède immédiatement à son espace : un jeton est renvoyé dès l'inscription
+        return AuthResponse.of("Compte candidat créé.", user)
+                .withToken(jwtService.generate(user), jwtService.getExpirationSeconds());
     }
 
     @Transactional
@@ -101,18 +116,19 @@ public class AuthService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Les informations d'inscription sont manquantes.");
         }
 
-        String fullName = requireText(request.getFullName(), "Le nom complet est obligatoire.", 200);
-        String email = requireEmail(request.getEmail());
-        String phone = requireText(request.getPhone(), "Le numéro de téléphone est obligatoire.", 30);
-        String password = requirePassword(request.getPassword(), request.getConfirmPassword());
+        String fullName = Validators.personName(request.getFullName());
+        String email = Validators.email(request.getEmail());
+        String phone = Validators.tunisianPhone(request.getPhone());
+        String password = Validators.password(request.getPassword(), request.getConfirmPassword(), email);
         requireTerms(request.isTerms());
         String companyName = requireText(request.getCompanyName(), "Le nom de l'entreprise est obligatoire.", 150);
         String jobPosition = requireText(request.getJobPosition(), "Le poste est obligatoire.", 100);
-        String website = requireWebsite(request.getWebsite());
+        String website = Validators.requiredUrl(request.getWebsite(), "Le site web de l'entreprise est obligatoire.", "Le site web");
         String address = requireText(request.getAddress(), "L'adresse de l'entreprise est obligatoire.", 255);
         fileStorageService.validatePdf(document);
         ensureEmailIsFree(email);
 
+        // Recruteur : compte inactif (statut PENDING) jusqu'à la décision d'un administrateur
         User user = newUser(fullName, email, password, Role.RECRUITER, false);
         user = userRepository.save(user);
 
@@ -146,8 +162,12 @@ public class AuthService {
             throw ex;
         }
 
+        notificationService.notifyAdmins("RECRUITER_PENDING", "Nouveau recruteur à vérifier",
+                fullName + " (" + company.getName() + ") attend la validation de son compte.",
+                "/admin/verifications");
+
         return AuthResponse.of(
-                "Demande envoyée. Votre compte recruteur est en attente de validation.",
+                "Demande envoyée. Votre compte recruteur est en attente de validation par un administrateur.",
                 user);
     }
 
@@ -157,7 +177,10 @@ public class AuthService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Les informations de connexion sont manquantes.");
         }
 
-        String email = requireEmail(request.getEmail());
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "L'email est obligatoire.");
+        }
+        String email = request.getEmail().trim().toLowerCase();
         if (request.getPassword() == null || request.getPassword().isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Le mot de passe est obligatoire.");
         }
@@ -169,10 +192,6 @@ public class AuthService {
         User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect."));
 
-        if (user.getRole() != role) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "Ce compte n'a pas le rôle demandé.");
-        }
-
         boolean passwordMatches;
         try {
             passwordMatches = passwordEncoder.matches(request.getPassword(), user.getPasswordHash());
@@ -183,12 +202,29 @@ public class AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect.");
         }
 
-        if (!user.isActive()) {
-            if (user.getRole() == Role.RECRUITER) {
-                throw new ApiException(HttpStatus.FORBIDDEN,
-                        "Votre compte recruteur est en attente de validation par un administrateur.");
+        // Vérifié après le mot de passe pour ne pas révéler l'existence d'un compte.
+        if (user.getRole() != role) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED,
+                    "Ce compte n'a pas le rôle demandé. Sélectionnez le bon espace de connexion.");
+        }
+
+        if (user.getRole() == Role.RECRUITER) {
+            // Seule l'approbation par un administrateur ouvre l'espace recruteur
+            RecruiterStatus status = recruiterStatusService.status(user);
+            switch (status) {
+                case PENDING -> throw new ApiException(HttpStatus.FORBIDDEN,
+                        "Votre compte recruteur est en attente de validation par un administrateur.", "RECRUITER_PENDING");
+                case REJECTED -> {
+                    String reason = recruiterStatusService.latestDocument(user)
+                            .map(CompanyAuthorizationDocument::getRejectionReason).orElse(null);
+                    throw new ApiException(HttpStatus.FORBIDDEN, "Votre demande recruteur a été refusée par un administrateur"
+                            + (reason == null || reason.isBlank() ? "." : " : " + reason), "RECRUITER_REJECTED");
+                }
+                case DEACTIVATED -> throw new ApiException(HttpStatus.FORBIDDEN, "Ce compte est désactivé.", "ACCOUNT_DISABLED");
+                case ACTIVE -> { }
             }
-            throw new ApiException(HttpStatus.FORBIDDEN, "Ce compte est désactivé.");
+        } else if (!user.isActive()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Ce compte est désactivé.", "ACCOUNT_DISABLED");
         }
 
         user.setLastLoginAt(LocalDateTime.now());
@@ -202,7 +238,34 @@ public class AuthService {
                     .orElse(null);
         }
 
-        return AuthResponse.of("Connexion réussie.", user, companyName);
+        return AuthResponse.of("Connexion réussie.", user, companyName)
+                .withToken(jwtService.generate(user), jwtService.getExpirationSeconds());
+    }
+
+    /** Informations du compte connecté (rafraîchit le stockage local du frontend). */
+    @Transactional(readOnly = true)
+    public AuthResponse me() {
+        User user = userRepository.findById(CurrentUser.id())
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Compte introuvable."));
+        String companyName = user.getRole() == Role.RECRUITER
+                ? recruiterProfileRepository.findByUserId(user.getId()).map(p -> p.getCompany().getName()).orElse(null)
+                : null;
+        return AuthResponse.of("OK", user, companyName);
+    }
+
+    @Transactional
+    public void changePassword(String currentPassword, String newPassword, String confirmPassword) {
+        User user = userRepository.findById(CurrentUser.id())
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Compte introuvable."));
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le mot de passe actuel est incorrect.");
+        }
+        String password = Validators.password(newPassword, confirmPassword, user.getEmail());
+        if (passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le nouveau mot de passe doit être différent de l'actuel.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(password));
+        userRepository.save(user);
     }
 
     private User newUser(String fullName, String email, String password, Role role, boolean active) {
@@ -229,37 +292,8 @@ public class AuthService {
         }
     }
 
-    private String requirePassword(String password, String confirmPassword) {
-        if (password == null || password.isBlank()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Le mot de passe est obligatoire.");
-        }
-        if (password.length() < 8) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Le mot de passe doit contenir au moins 8 caractères.");
-        }
-        if (confirmPassword == null || !password.equals(confirmPassword)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Les deux mots de passe ne correspondent pas.");
-        }
-        return password;
-    }
 
-    private String requireEmail(String email) {
-        if (email == null || email.isBlank()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "L'email est obligatoire.");
-        }
-        String cleaned = email.trim().toLowerCase();
-        if (!cleaned.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "L'email n'est pas valide.");
-        }
-        return cleaned;
-    }
 
-    private String requireWebsite(String website) {
-        String cleaned = requireText(website, "Le site web de l'entreprise est obligatoire.", 255);
-        if (!cleaned.matches("^https?://.+\\..+")) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Le site web doit commencer par http:// ou https://.");
-        }
-        return cleaned;
-    }
 
     private String optionalAddress(String address) {
         if (address == null || address.isBlank()) {

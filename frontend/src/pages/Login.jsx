@@ -1,7 +1,8 @@
 
 import { useState } from "react";
-import { loginUser } from "../services/authService";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
+import { homeFor } from "../services/authService";
 import {
   UserRound,
   BriefcaseBusiness,
@@ -11,6 +12,15 @@ import {
 import "./Login.css";
 
 function Login() {
+  const { login, expired } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(expired ? "Your session has expired. Please sign in again." : "");
+  // Statut d'un recruteur non approuvé (RECRUITER_PENDING / RECRUITER_REJECTED)
+  const [accountStatus, setAccountStatus] = useState(null);
   const [role, setRole] = useState("Candidate");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -29,38 +39,32 @@ function Login() {
     e.preventDefault();
 
     setError("");
+    setAccountStatus(null);
     setLoading(true);
 
     try {
-      const user = await loginUser({
+      // Le jeton JWT et le profil sont stockés par AuthContext (jamais le mot de passe)
+      const user = await login({
         email,
         password,
         role: role.toUpperCase(),
       });
 
-      // Store user information, never the password
-      localStorage.setItem("skillupUser", JSON.stringify(user));
-
-      if (user.role === "CANDIDATE") {
-        navigate("/candidate/dashboard");
-      } else if (user.role === "RECRUITER") {
-        navigate("/recruiter/dashboard");
-      } else {
-        setError("The admin dashboard is not configured yet.");
-      }
+      const from = location.state?.from;
+      const target = from && from.startsWith(`/${user.role.toLowerCase()}`) ? from : homeFor(user.role);
+      navigate(target, { replace: true });
     } catch (err) {
-      setError(err.message);
+      if (err.code === "RECRUITER_PENDING" || err.code === "RECRUITER_REJECTED") {
+        setAccountStatus({ code: err.code, reason: err.message.includes(" : ") ? err.message.split(" : ").slice(1).join(" : ") : "" });
+        setError("");
+      } else {
+        setAccountStatus(null);
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
   };
-  const navigate = useNavigate();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
   return (
     <main className="login-page">
       <section className="login-card">
@@ -169,9 +173,9 @@ function Login() {
                 Remember me
               </label>
 
-              <Link to="/forgot-password">
+              <span title="Password reset by email is not configured yet: contact a SkillUp administrator." style={{ fontSize: ".85rem", color: "#8065DF", cursor: "help" }}>
                 Forgot password?
-              </Link>
+              </span>
             </div>
 
             <button type="submit" className="login-submit" disabled={loading}>
@@ -183,6 +187,20 @@ function Login() {
             <p className="login-error" role="alert">
               {error}
             </p>
+          )}
+          {accountStatus?.code === "RECRUITER_PENDING" && (
+            <div role="status" style={{ marginTop: 12, padding: "14px 16px", borderRadius: 14, background: "#FEF3E2", color: "#8F5A12", fontSize: ".9rem" }}>
+              <strong style={{ display: "block", marginBottom: 4 }}>Account awaiting approval</strong>
+              Your recruiter account is waiting for approval by a SkillUp administrator.
+              You will be able to sign in and use the recruiter space as soon as it is approved.
+            </div>
+          )}
+          {accountStatus?.code === "RECRUITER_REJECTED" && (
+            <div role="alert" style={{ marginTop: 12, padding: "14px 16px", borderRadius: 14, background: "#FDECEC", color: "#A93434", fontSize: ".9rem" }}>
+              <strong style={{ display: "block", marginBottom: 4 }}>Recruiter request rejected</strong>
+              An administrator rejected your recruiter request, so the recruiter space is not available.
+              {accountStatus.reason && <span style={{ display: "block", marginTop: 6 }}>Reason: {accountStatus.reason}</span>}
+            </div>
           )}
 
           <div className="login-register">
