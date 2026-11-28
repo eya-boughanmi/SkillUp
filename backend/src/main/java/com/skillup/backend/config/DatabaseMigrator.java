@@ -89,17 +89,18 @@ public class DatabaseMigrator implements ApplicationRunner {
                     continue;
                 }
 
-                if (script.startsWith("V001") || script.startsWith("P001")) {
-                    if (tableExists(connection, "users")) {
-                        log.info(
-                                "Existing database detected. Base schema {} will be marked as applied.",
-                                script
-                        );
-                        markAsApplied(connection, script);
-                        continue;
-                    }
-                }
+               if (script.startsWith("V001") || script.startsWith("P001")) {
+    if (isBaseSchemaPresent(connection)) {
+        log.info(
+                "Complete SkillUp base schema detected. Base schema {} will be marked as applied.",
+                script
+        );
+        markAsApplied(connection, script);
+        continue;
+    }
 
+    log.info("Incomplete SkillUp base schema detected. Applying {}.", script);
+}
                 log.info("Applying migration: {}", script);
 
                 EncodedResource resource = new EncodedResource(
@@ -181,6 +182,13 @@ public class DatabaseMigrator implements ApplicationRunner {
             statement.executeUpdate();
         }
     }
+
+private boolean isBaseSchemaPresent(Connection connection) throws Exception {
+    return tableExists(connection, "users")
+            && tableExists(connection, "skills")
+            && tableExists(connection, "companies")
+            && tableExists(connection, "job_offers");
+}
 
     private boolean tableExists(Connection connection, String table)
             throws Exception {
