@@ -41,14 +41,28 @@ public class DatabaseMigrator implements ApplicationRunner {
 
     private final DataSource dataSource;
     private final boolean enabled;
+    /** Vrai une fois les migrations terminées (ou désactivées) : utilisé par le contrôle de santé. */
+    private volatile boolean completed;
 
     public DatabaseMigrator(DataSource dataSource, @Value("${skillup.db.auto-migrate:true}") boolean enabled) {
         this.dataSource = dataSource;
         this.enabled = enabled;
     }
 
+    public boolean isCompleted() {
+        return completed;
+    }
+
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        try {
+            migrate();
+        } finally {
+            completed = true;
+        }
+    }
+
+    private void migrate() throws Exception {
         if (!enabled) {
             log.info("Migrations automatiques désactivées (skillup.db.auto-migrate=false).");
             return;

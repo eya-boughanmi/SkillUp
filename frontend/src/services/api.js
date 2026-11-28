@@ -1,5 +1,7 @@
 // Client HTTP unique de SkillUp : URL de base, JWT, erreurs lisibles.
-export const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:8081").replace(/\/$/, "");
+// VITE_API_URL est lu au moment du build. Le repli localhost n'existe qu'en développement.
+export const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8081" : "")).replace(/\/$/, "");
+if (!API_BASE) console.error("SkillUp: VITE_API_URL was not set at build time; API calls will fail.");
 
 const STORAGE_KEY = "skillupUser";
 

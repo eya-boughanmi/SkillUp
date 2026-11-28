@@ -10,6 +10,8 @@ SkillUp connects candidates and recruiters with:
 
 Scores support human decisions. Nothing in SkillUp rejects or ranks a candidate automatically.
 
+**Production deployment** (Railway backend + MySQL, Render frontend): see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ---
 
 ## 1. Start the application
