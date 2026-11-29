@@ -3,8 +3,11 @@ package com.skillup.backend.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -24,7 +27,6 @@ public class PsychometricResult {
     @JoinColumn(name = "test_id", nullable = false)
     private PsychometricTest test;
 
-    /** IN_PROGRESS | COMPLETED */
     @Column(nullable = false, length = 20)
     private String status = "IN_PROGRESS";
 
@@ -34,13 +36,15 @@ public class PsychometricResult {
     @Column(name = "profile_type", length = 100)
     private String profileType;
 
-    @Column(name = "dimension_scores", columnDefinition = "JSON")
-    private String dimensionScores;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "dimension_scores")
+    private Map<String, Double> dimensionScores;
 
-    @Column(columnDefinition = "JSON")
-    private String answers;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "answers")
+    private Map<String, Object> answers;
 
-    @Column(columnDefinition = "LONGTEXT")
+    @Column(columnDefinition = "TEXT")
     private String report;
 
     @Column(columnDefinition = "TEXT")

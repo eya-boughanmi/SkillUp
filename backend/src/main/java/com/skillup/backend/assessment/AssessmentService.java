@@ -111,7 +111,7 @@ public class AssessmentService {
                     r.setStatus("IN_PROGRESS");
                     r.setConsentGivenAt(LocalDateTime.now());
                     r.setStartedAt(LocalDateTime.now());
-                    r.setAnswers(json.write(Map.of()));
+                    r.setAnswers(new LinkedHashMap<>());
                     return resultRepository.save(r);
                 });
         return attemptView(attempt);
@@ -130,7 +130,7 @@ public class AssessmentService {
         m.put("id", r.getId());
         m.put("status", r.getStatus());
         m.put("currentIndex", r.getCurrentIndex());
-        m.put("answers", json.readMap(r.getAnswers()));
+        m.put("answers", r.getAnswers() == null ? Map.of() : r.getAnswers());
         m.put("questions", questions.stream().map(q -> Map.of(
                 "id", q.getId(), "text", q.getQuestionText(),
                 "dimension", dimNames.getOrDefault(nz(q.getDimension()), nz(q.getDimension())),
@@ -146,7 +146,7 @@ public class AssessmentService {
         PsychometricResult r = ownedInProgress(id);
         Map<Long, PsychometricQuestion> questions = activeQuestions(r);
         Map<String, Object> clean = validateAnswers(req.answers(), questions, false);
-        r.setAnswers(json.write(clean));
+        r.setAnswers(clean);
         if (req.currentIndex() != null) r.setCurrentIndex(Math.min(req.currentIndex(), Math.max(0, questions.size() - 1)));
         resultRepository.save(r);
         return Map.of("saved", clean.size(), "total", questions.size());
@@ -222,9 +222,9 @@ public class AssessmentService {
         report.put("developmentSuggestions", suggestions);
         report.put("notice", NOTICE);
 
-        r.setAnswers(json.write(clean));
-        r.setDimensionScores(json.write(dimensionScores));
-        r.setReport(json.write(report));
+        r.setAnswers(clean);
+	r.setDimensionScores(dimensionScores);
+	r.setReport(json.write(report));
         r.setSummary("Self-reported working preferences across " + dimensionReports.size() + " dimensions.");
         r.setOverallScore(null);   // volontairement : pas de score global ni de classement
         r.setProfileType(null);    // volontairement : pas d'étiquette de personnalité
