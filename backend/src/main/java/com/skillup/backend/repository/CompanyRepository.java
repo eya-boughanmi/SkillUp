@@ -14,9 +14,9 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
 
     Optional<Company> findByNameIgnoreCase(String name);
 
-    @Query("""
+       @Query("""
             SELECT c FROM Company c
-            WHERE (:q IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :q, '%')))
+            WHERE (:q = '' OR LOWER(c.name) LIKE LOWER(CONCAT('%', :q, '%')))
             ORDER BY c.name ASC""")
     Page<Company> search(@Param("q") String q, Pageable pageable);
 }

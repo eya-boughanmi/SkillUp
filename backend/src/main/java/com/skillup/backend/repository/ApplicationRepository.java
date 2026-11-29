@@ -33,8 +33,8 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
             WHERE j.company.id = :companyId
               AND (:jobId IS NULL OR j.id = :jobId)
               AND (:status IS NULL OR a.status = :status)
-              AND (:q IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :q, '%'))
-                             OR LOWER(j.title) LIKE LOWER(CONCAT('%', :q, '%')))
+              AND (:q = '' OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :q, '%'))
+              OR LOWER(j.title) LIKE LOWER(CONCAT('%', :q, '%')))
             ORDER BY a.id DESC""")
     List<Application> searchForCompany(@Param("companyId") Long companyId, @Param("jobId") Long jobId,
                                        @Param("status") ApplicationStatus status, @Param("q") String q);

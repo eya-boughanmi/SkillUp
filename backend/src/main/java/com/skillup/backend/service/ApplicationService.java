@@ -193,7 +193,8 @@ public class ApplicationService {
         RecruiterProfile recruiter = profileService.currentRecruiter();
         ApplicationStatus st = ApplicationStatus.fromInput(status);
         String query = q == null || q.isBlank() ? null : q.trim();
-        return applicationRepository.searchForCompany(recruiter.getCompany().getId(), jobId, st, query).stream()
+        return applicationRepository.searchForCompany(recruiter.getCompany().getId(), jobId, st,
+        query == null ? "" : query.trim()).stream()
                 .filter(a -> minScore == null || (a.getMatchScore() != null && a.getMatchScore() >= minScore))
                 .map(this::recruiterRow).toList();
     }

@@ -104,7 +104,7 @@ public class RecruiterService {
         RecruiterProfile r = profileService.currentRecruiter();
         Long companyId = r.getCompany().getId();
         List<JobOffer> jobs = jobRepository.findByCompanyIdAndStatusNotOrderByIdDesc(companyId, JobStatus.ARCHIVED);
-        List<Application> apps = applicationRepository.searchForCompany(companyId, null, null, null);
+        List<Application> apps = applicationRepository.searchForCompany(companyId, null, null, "");
 
         Map<String, Long> byStatus = new LinkedHashMap<>();
         for (ApplicationStatus s : ApplicationStatus.values()) byStatus.put(s.name(), 0L);
@@ -180,7 +180,7 @@ public class RecruiterService {
     @Transactional(readOnly = true)
     public List<Map<String, Object>> candidates(String q, String skill) {
         RecruiterProfile r = profileService.currentRecruiter();
-        List<Application> apps = applicationRepository.searchForCompany(r.getCompany().getId(), null, null, null);
+        List<Application> apps = applicationRepository.searchForCompany(r.getCompany().getId(), null, null, "");
         Map<Long, List<Application>> byCandidate = apps.stream().collect(Collectors.groupingBy(a -> a.getCandidate().getId(), LinkedHashMap::new, Collectors.toList()));
         String query = q == null ? "" : q.trim().toLowerCase();
         String sk = skill == null ? "" : skill.trim().toLowerCase();

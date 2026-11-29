@@ -1,3 +1,4 @@
+
 package com.skillup.backend.repository;
 
 import com.skillup.backend.model.*;
@@ -26,10 +27,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
             SELECT u FROM User u
             WHERE (:role IS NULL OR u.role = :role)
               AND (:active IS NULL OR u.active = :active)
-              AND (:q IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :q, '%'))
-                             OR LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
+              AND (:q = '' OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :q, '%'))
+                            OR LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%')))
             ORDER BY u.id DESC""")
-    Page<User> search(@Param("role") Role role, @Param("active") Boolean active, @Param("q") String q, Pageable pageable);
+    Page<User> search(@Param("role") Role role, @Param("active") Boolean active,
+                      @Param("q") String q, Pageable pageable);
 
     @Query("SELECT u FROM User u WHERE u.createdAt >= :since")
     List<User> findCreatedSince(@Param("since") LocalDateTime since);

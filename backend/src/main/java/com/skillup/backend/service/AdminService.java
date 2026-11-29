@@ -126,7 +126,7 @@ public class AdminService {
         result.put("monthly", monthly);
         result.put("topSkills", topSkills);
         result.put("pendingVerifications", pendingVerifications().stream().limit(5).toList());
-        result.put("recentUsers", userRepository.search(null, null, null, PageRequest.of(0, 6)).getContent().stream()
+        result.put("recentUsers", userRepository.search(null, null, "", PageRequest.of(0, 6)).getContent().stream()
                 .map(u -> userView(u)).toList());
         return result;
     }
@@ -136,7 +136,7 @@ public class AdminService {
     @Transactional(readOnly = true)
     public Map<String, Object> users(String role, Boolean active, String q, int page, int size) {
         Role r = Role.fromInput(role);
-        Page<User> result = userRepository.search(r, active, q == null || q.isBlank() ? null : q.trim(),
+        Page<User> result = userRepository.search(r, active, q == null ? "" : q.trim(),
                 PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100)));
         return Map.of("items", result.getContent().stream().map(u -> userView(u)).toList(),
                 "total", result.getTotalElements(), "totalPages", result.getTotalPages(), "page", result.getNumber());
@@ -255,7 +255,7 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> companies(String q, int page) {
-        Page<Company> result = companyRepository.search(q == null || q.isBlank() ? null : q.trim(), PageRequest.of(Math.max(page, 0), 25));
+        Page<Company> result = companyRepository.search(q == null ? "" : q.trim(), PageRequest.of(Math.max(page, 0), 25));
         return Map.of("total", result.getTotalElements(), "totalPages", result.getTotalPages(),
                 "items", result.getContent().stream().map(c -> {
                     Map<String, Object> m = new LinkedHashMap<>();
